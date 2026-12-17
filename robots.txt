@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://pages.dev/sitemap.xml
+Sitemap: https://policlinica1.github.io/runic-sys/

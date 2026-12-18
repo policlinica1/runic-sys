@@ -827,7 +827,7 @@
         const prev = btn.textContent;
         btn.textContent = '⏳...';
         try {
-          await window.RunicModpackImporter.downloadMrpackFile(id, version, loader, toast);
+          await window.RunicModpackImporter.downloadMrpackDirect(id, mod.title, version, loader, toast);
         } finally {
           btn.disabled = false;
           btn.textContent = prev;
@@ -852,9 +852,9 @@
         const prev = btn.textContent;
         btn.textContent = '⏳ Распаковка...';
         try {
-          const imported = await window.RunicModpackImporter.unpackToProfileData(id, mod.title, version, loader, toast);
-          if (imported && imported.items.length) {
-            createProfileWithItems(imported.name, imported.version, imported.loader, imported.items);
+          const imported = await window.RunicModpackImporter.unpackMrpackIntoProfile(id, mod.title, version, loader, toast);
+          if (imported && imported.items && imported.items.length) {
+            createProfileWithItems(imported.packName || mod.title, imported.version, imported.loader, imported.items);
           }
         } finally {
           btn.disabled = false;

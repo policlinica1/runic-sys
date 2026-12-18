@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RUNIC.SYS // Конструктор сборок Minecraft</title>
+  <meta name="description" content="RUNIC.SYS — умный конструктор сборок Minecraft с графом зависимостей, детектором коллизий, нейро-архитектором и экспортом в .mrpack или .jar архив." />
+  <meta name="keywords" content="Minecraft, конструктор сборок, modpack, Modrinth, CurseForge, NeoForge, Fabric, Forge, Quilt, шейдеры, моды, RUNIC.SYS" />
+  <meta name="theme-color" content="#06070d" />
+  <meta property="og:title" content="RUNIC.SYS // Конструктор сборок Minecraft" />
+  <meta property="og:description" content="Умный подбор модов, шейдеров, ресурспаков, датапаков и готовых сборок с графом зависимостей, детектором коллизий и экспортом в .mrpack или .jar архив." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://pages.dev" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script>
+    if (typeof window.JSZip === 'undefined') {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"><\/script>');
+    }
+  </script>
+  <script src="fx-ground.js" defer></script>
+  <script src="fx-daemon.js" defer></script>
+  <script src="fx-transitions.js" defer></script>
+  <script src="fx-interactive.js" defer></script>
+  <script src="modpack-importer.js" defer></script>
+  <script src="drop-importer.js" defer></script>
+  <script src="curseforge.js" defer></script>
+  <script src="modrinth.js" defer></script>
+  <script src="ai-lab.js" defer></script>
+  <script src="exporter.js" defer></script>
+  <script src="fx-newyear.js" defer></script>
+  <script src="fx-gifts.js" defer></script>
+  <script src="fx-campfire-sfx.js" defer></script>
+</head>
+<body data-archetype="idle">
+  <div class="grid-overlay" aria-hidden="true"></div>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <div class="container">
+    <!-- ШАПКА -->
+    <header class="navbar">
+      <div class="brand" id="brandLogo">
+        <span class="brand-logo">R//S</span>
+        <span>RUNIC<span class="sys-ext">.SYS</span></span>
+      </div>
+
+      <nav class="nav-links" aria-label="Разделы приложения">
+        <button class="nav-link active" data-tab="studio">Студия сборки</button>
+        <button class="nav-link" data-tab="ailab">ИИ-Лаборатория</button>
+        <button class="nav-link" data-tab="hub">Хаб лаунчеров</button>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="sys-status" id="sysStatus" title="Состояние ядра">SYS // READY</div>
+      </div>
+    </header>
+
+    <!-- ВКЛАДКА 1: СТУДИЯ СБОРКИ -->
+    <main id="tab-studio" class="tab-view active">
+      <div class="hero-bento">
+        <section class="bento-card">
+          <div class="hero-badge">ARCANE MODPACK ARCHITECT // v2.5</div>
+          <h1 class="hero-title">Собери <span class="gradient-text">идеальный клиент</span> Minecraft за минуты</h1>
+          <p class="hero-desc">Умный подбор модов, шейдеров, ресурспаков, датапаков и готовых сборок с графом зависимостей, детектором коллизий и экспортом в .mrpack или .jar архив.</p>
+
+          <div class="controls-row">
+            <div class="control-box">
+              <label for="versionSelect">Версия Minecraft</label>
+              <select id="versionSelect" class="glass-select">
+                <option value="1.21.4">1.21.4</option>
+                <option value="1.21.1" selected>1.21.1</option>
+                <option value="1.20.4">1.20.4</option>
+                <option value="1.20.1">1.20.1</option>
+                <option value="1.19.2">1.19.2</option>
+                <option value="1.18.2">1.18.2</option>
+                <option value="1.16.5">1.16.5</option>
+                <option value="1.12.2">1.12.2</option>
+              </select>
+            </div>
+
+            <div class="control-box">
+              <label for="loaderSelect">Ядро / Загрузчик</label>
+              <select id="loaderSelect" class="glass-select">
+                <option value="neoforge" selected>NeoForge</option>
+                <option value="fabric">Fabric</option>
+                <option value="forge">Forge</option>
+                <option value="quilt">Quilt</option>
+              </select>
+            </div>
+
+            <div class="control-box">
+              <label for="sortSelect">Сортировка каталога</label>
+              <select id="sortSelect" class="glass-select">
+                <option value="relevance" selected>По релевантности</option>
+                <option value="downloads">По скачиваниям</option>
+                <option value="updated">Недавно обновлённые</option>
+                <option value="newest">Новые</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button id="presetFpsBtn" class="btn btn-primary">⚡ База FPS + QoL</button>
+            <button id="clearPackBtn" class="btn btn-glass">🗑 Очистить сборку</button>
+          </div>
+        </section>
+
+        <!-- ПРАВЫЙ HERO: ТЕЛЕМЕТРИЯ -->
+        <aside class="bento-card">
+          <div class="telemetry-header">
+            <span class="telemetry-title">Телеметрия контура</span>
+            <span class="badge-ready" id="apiStatusMetric">Modrinth OK</span>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-tile">
+              <div class="metric-label">МОДУЛЕЙ В СБОРКЕ</div>
+              <div class="metric-value purple" id="countMetric">0</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-label">ОЦЕНКА ОЗУ</div>
+              <div class="metric-value cyan" id="ramMetric">~1.6 ГБ</div>
+            </div>
+          </div>
+
+          <div class="load-bar-wrap" style="margin-bottom: 12px;">
+            <div class="load-bar-top">
+              <span>Плотность нагрузки (<span id="loaderMetric" class="mono">NEOFORGE</span>)</span>
+              <span class="mono" id="densityText">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="densityFill" style="width: 10%;"></div>
+            </div>
+          </div>
+
+          <div id="overclockSpectrum" class="load-bar-wrap"></div>
+        </aside>
+      </div>
+
+      <!-- КАТАЛОГ И СОСТАВ СБОРКИ -->
+      <div class="workspace-grid">
+        <section class="bento-card">
+          <div class="filter-bar">
+            <div class="tabs" id="projectTypeTabs">
+              <button class="tab-btn active" data-ptype="mod">🧩 Моды</button>
+              <button class="tab-btn" data-ptype="shader">✨ Шейдеры</button>
+              <button class="tab-btn" data-ptype="resourcepack">🎨 Ресурспаки</button>
+              <button class="tab-btn" data-ptype="datapack">📜 Датапаки</button>
+              <button class="tab-btn" data-ptype="modpack">📦 Сборки</button>
+            </div>
+          </div>
+
+          <div class="search-toolbar">
+            <input type="text" id="searchInput" class="glass-input" placeholder="Поиск модов (Create, Sodium, JEI, Ars Nouveau)..." />
+          </div>
+
+          <div class="filter-bar">
+            <div class="tabs" id="categoryTabs"></div>
+          </div>
+
+          <div id="modsList" class="mods-list">
+            <div class="loading-state">Сканирование узлов Modrinth...</div>
+          </div>
+        </section>
+
+        <aside class="bento-card sticky-sidebar">
+          <div class="telemetry-header">
+            <span class="telemetry-title">Состав сборки</span>
+            <span class="badge-ready mono" id="packBadge">0 эл. • 0.0 МБ</span>
+          </div>
+
+          <div id="collisionAlert" style="display:none; padding:10px 12px; border-radius:12px; border:1px solid #ef4444; font-size:12px; margin-bottom:12px;"></div>
+
+          <div id="selectedChips" class="chip-list">
+            <span class="dim-text">Пока пусто — добавь моды, шейдеры или паки слева</span>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- ВКЛАДКА 2: ИИ-ЛАБОРАТОРИЯ -->
+    <main id="tab-ailab" class="tab-view">
+      <div class="workspace-grid">
+        <section class="bento-card">
+          <div class="telemetry-header">
+            <span class="telemetry-title">Нейро-Архитектор Сборок (Ollama / Smart-Engine)</span>
+            <span class="badge-ready mono">CTX: READY</span>
+          </div>
+
+          <div class="controls-row" style="grid-template-columns: 1.4fr 1fr auto; align-items: end;">
+            <div class="control-box">
+              <label for="ollamaUrlInput">Локальный мост Ollama</label>
+              <input id="ollamaUrlInput" class="glass-input" type="text" value="http://localhost:11434" />
+            </div>
+            <div class="control-box">
+              <label for="aiModelSelect">Модель LLM</label>
+              <select id="aiModelSelect" class="glass-select">
+                <option value="llama3">llama3</option>
+                <option value="qwen2.5-coder">qwen2.5-coder</option>
+                <option value="mistral">mistral</option>
+              </select>
+            </div>
+            <button class="btn btn-glass" onclick="window.RunicAI?.checkOllama(document.getElementById('ollamaUrlInput').value)">
+              <span id="aiConnStatus">● Проверить мост</span>
+            </button>
+          </div>
+
+          <div class="btn-row" style="margin-bottom: 14px;">
+            <button class="btn btn-glass btn-sm" onclick="window.RunicAI?.ask('Разгони FPS и убери фризы')">⚡ Разгон FPS</button>
+            <button class="btn btn-glass btn-sm" onclick="window.RunicAI?.ask('Подбери лучшие шейдеры')">✨ Шейдеры</button>
+            <button class="btn btn-glass btn-sm" onclick="window.RunicAI?.ask('Собери техно-индустрию с Create')">⚙️ Техно / Create</button>
+            <button class="btn btn-glass btn-sm" onclick="window.RunicAI?.ask('Собери магическую сборку')">🔮 Магия</button>
+            <button class="btn btn-glass btn-sm" onclick="window.RunicAI?.ask('Проведи аудит конфликтов и ОЗУ')">🛡 Аудит сборки</button>
+          </div>
+
+          <div class="control-box" style="margin-bottom: 12px;">
+            <label for="aiPromptInput">Прямой запрос к демону GLITCH-7</label>
+            <div style="display: flex; gap: 8px;">
+              <input id="aiPromptInput" class="glass-input" type="text" placeholder="Например: Собери RPG с боссами и оптимизацией..." onkeydown="if(event.key==='Enter') window.RunicAI?.ask(this.value)" />
+              <button class="btn btn-primary" onclick="window.RunicAI?.ask(document.getElementById('aiPromptInput').value)">Синтез</button>
+            </div>
+          </div>
+
+          <div class="load-bar-wrap" style="margin-bottom: 12px;">
+            <div class="load-bar-top">
+              <span>Терминал вывода ядра</span>
+              <span class="mono">STREAM_BUFFER</span>
+            </div>
+            <pre id="aiLabOutput" class="mono" style="font-size: 12px; color: #e2e8f0; white-space: pre-wrap; padding-top: 4px;">Ядро GLITCH-7 в режиме ожидания. Выбери пресет выше или введи запрос.</pre>
+          </div>
+
+          <div id="aiInjectionsRow" class="btn-row"></div>
+        </section>
+
+        <!-- КАМЕРА ДЕМОНА GLITCH-7 -->
+        <aside class="bento-card sticky-sidebar" style="padding: 16px;">
+          <div id="glitchMascotBox"></div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- ВКЛАДКА 3: ХАБ ЛАУНЧЕРОВ -->
+    <main id="tab-hub" class="tab-view">
+      <div class="workspace-grid">
+        <section class="bento-card">
+          <div class="telemetry-header">
+            <span class="telemetry-title">Компилятор Payload и Экспорт Сборки</span>
+            <span class="badge-ready mono">SHA-512 VERIFIED</span>
+          </div>
+
+          <div class="btn-row" style="margin-bottom: 14px;">
+            <button class="btn btn-primary" onclick="window.RunicExport?.downloadMrpack()">⬇ .mrpack</button>
+            <button class="btn btn-glass" onclick="window.RunicExport?.downloadJarsZip()">📦 Архив с .jar</button>
+            <button class="btn btn-glass" onclick="window.RunicExport?.buildManifest('mrpack')">Modrinth JSON</button>
+            <button class="btn btn-glass" onclick="window.RunicExport?.buildManifest('curseforge')">CurseForge JSON</button>
+            <button class="btn btn-glass" onclick="window.RunicExport?.buildManifest('report')">Список + JVM</button>
+            <button class="btn btn-glass" onclick="window.RunicExport?.copyCurrent()">📋 Копировать</button>
+          </div>
+
+          <div id="payloadPipelineBox" class="mono" style="display:none; padding: 12px; border-radius: 12px; background: rgba(6,8,15,0.78); border: 1px solid rgba(56,189,248,0.25); font-size: 11.5px; margin-bottom: 12px;"></div>
+
+          <div class="control-box">
+            <label for="exportPreviewBox">Скомпилированный манифест / отчёт</label>
+            <textarea id="exportPreviewBox" class="glass-input mono" rows="13" readonly placeholder="Нажми одну из кнопок выше для генерации манифеста, отчёта с JVM-аргументами или скачивания архива..."></textarea>
+          </div>
+        </section>
+
+        <aside class="bento-card sticky-sidebar">
+          <div class="telemetry-header">
+            <span class="telemetry-title">Интеграция с лаунчерами</span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;">
+            <button class="btn btn-glass btn-sm" onclick="window.RunicExport?.showGuide('prism')">Prism Launcher</button>
+            <button class="btn btn-glass btn-sm" onclick="window.RunicExport?.showGuide('modrinth')">Modrinth App</button>
+            <button class="btn btn-glass btn-sm" onclick="window.RunicExport?.showGuide('curseforge')">CurseForge</button>
+            <button class="btn btn-glass btn-sm" onclick="window.RunicExport?.showGuide('multimc')">MultiMC / Legacy</button>
+          </div>
+
+          <div id="clientGuideBox" style="display:none; padding: 12px; border-radius: 12px; background: rgba(8,10,18,0.72); border: 1px solid rgba(255,255,255,0.08);"></div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+</body>
+</html>

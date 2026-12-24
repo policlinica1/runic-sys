@@ -24,8 +24,8 @@ window.RunicModpackImporter = (() => {
 
     for (const ver of compatibleVersions) {
       const files = Array.isArray(ver.files) ? ver.files : [];
-      const file = files.find(f => f.primary && /\\.mrpack$/i.test(f.filename || ''))
-        || files.find(f => /\\.mrpack$/i.test(f.filename || ''));
+      const file = files.find(f => f.primary && /\.mrpack$/i.test(f.filename || ''))
+        || files.find(f => /\.mrpack$/i.test(f.filename || ''));
 
       if (file?.url) return { ver, file };
     }

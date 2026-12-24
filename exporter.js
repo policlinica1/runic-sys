@@ -22,6 +22,9 @@ window.RunicExport = (() => {
       id: raw.id || raw.project_id || raw.slug || '',
       slug: raw.slug || raw.id || '',
       title: raw.title || raw.name || raw.id || 'Unknown Mod',
+      source: raw.source || (String(raw.id || raw.project_id || '').startsWith('cf-') ? 'curseforge' : 'modrinth'),
+      projectType: raw.projectType || raw.project_type || 'mod',
+      targetFolder: raw.targetFolder || (raw.projectType === 'shader' || raw.project_type === 'shader' ? 'shaderpacks' : raw.projectType === 'resourcepack' || raw.project_type === 'resourcepack' ? 'resourcepacks' : raw.projectType === 'datapack' || raw.project_type === 'datapack' ? 'datapacks' : 'mods'),
       isDep: Boolean(raw.isLib || raw.isDep),
       depKind: raw.depKind || '',
       incompatible: Boolean(raw.incompatible),
@@ -134,6 +137,26 @@ window.RunicExport = (() => {
         continue;
       }
       try {
+        if (item.source === 'curseforge' || String(item.id).startsWith('cf-')) {
+          const cfId = String(item.id).replace(/^cf-/, '');
+          const cfData = await window.RunicCurseForge?.resolveVersionData?.(cfId, version, loader, item.projectType || 'mod');
+          if (cfData?.fileUrl) {
+            resolved.push({
+              ...item,
+              file: {
+                filename: cfData.fileName || `${item.slug || item.id}.jar`,
+                url: cfData.fileUrl,
+                sha1: cfData.hashes?.sha1 || '',
+                sha512: cfData.hashes?.sha512 || '',
+                size: cfData.fileSize || 0
+              }
+            });
+          } else {
+            resolved.push(item);
+          }
+          continue;
+        }
+
         const params = new URLSearchParams({
           loaders: JSON.stringify([loader]),
           game_versions: JSON.stringify([version])
@@ -204,6 +227,15 @@ window.RunicExport = (() => {
     }
   }
 
+  function getTargetFolder(item) {
+    const folder = item.targetFolder || (
+      item.projectType === 'shader' ? 'shaderpacks' :
+      item.projectType === 'resourcepack' ? 'resourcepacks' :
+      item.projectType === 'datapack' ? 'datapacks' : 'mods'
+    );
+    return ['mods', 'shaderpacks', 'resourcepacks', 'datapacks'].includes(folder) ? folder : 'mods';
+  }
+
   function generateMrpackJson(pack, itemsOverride) {
     const list = itemsOverride || pack.items;
     const loaderKey = pack.loader === 'neoforge' ? 'neoforge'
@@ -213,7 +245,7 @@ window.RunicExport = (() => {
     const validFiles = list
       .filter((m) => !m.incompatible && m.file && m.file.url && m.file.sha512)
       .map((m) => ({
-        path: `mods/${m.file.filename}`,
+        path: `${getTargetFolder(m)}/${m.file.filename}`,
         hashes: {
           sha1: m.file.sha1 || '',
           sha512: m.file.sha512
@@ -337,7 +369,15 @@ window.RunicExport = (() => {
     }
 
     const resolvedItems = await resolveMissingFiles(compatibleItems, pack.version, pack.loader);
-    const validCount = resolvedItems.filter((m) => !m.incompatible && m.file && m.file.url && m.file.sha512).length;
+    const unresolvedItems = resolvedItems.filter((m) => !m.file || !m.file.url || !m.file.sha512);
+    if (unresolvedItems.length) {
+      const names = unresolvedItems.map(m => m.title || m.id || 'Неизвестный файл').join(', ');
+      const message = `Экспорт отменён: не удалось проверить файлы (${unresolvedItems.length}): ${names}. Исправь совместимость или попробуй позже.`;
+      if (pipe) pipe.textContent = message;
+      alert(message);
+      return;
+    }
+    const validCount = resolvedItems.length;
     const indexJson = generateMrpackJson(pack, resolvedItems);
 
     if (preview) {
@@ -380,15 +420,15 @@ window.RunicExport = (() => {
 
     const compatibleItems = pack.items.filter((m) => !m.incompatible);
     const resolvedItems = await resolveMissingFiles(compatibleItems, pack.version, pack.loader);
-    const downloadable = resolvedItems.filter((m) => m.file && m.file.url);
-
-    if (!downloadable.length) {
-      alert('Не удалось получить прямые ссылки на .jar для выбранных модов.');
+    const unresolvedItems = resolvedItems.filter(m => !m.file || !m.file.url);
+    if (unresolvedItems.length) {
+      const names = unresolvedItems.map(m => m.title || m.id || 'Неизвестный файл').join(', ');
+      alert(`Архив не создан: не удалось получить файлы (${unresolvedItems.length}): ${names}.`);
       return;
     }
+    const downloadable = resolvedItems;
 
     const zip = new JSZip();
-    const modsFolder = zip.folder('mods');
     const { readme, recommendedOptions } = buildOverridesFiles({ ...pack, items: resolvedItems });
     zip.file('README_RUNIC.txt', readme);
     zip.file('options.txt', recommendedOptions);
@@ -400,12 +440,19 @@ window.RunicExport = (() => {
         const res = await fetch(mod.file.url);
         if (!res.ok) continue;
         const arrayBuf = await res.arrayBuffer();
-        modsFolder.file(mod.file.filename, arrayBuf);
+        zip.folder(getTargetFolder(mod)).file(mod.file.filename, arrayBuf);
         okCount++;
         if (pipe) {
           pipe.innerHTML = `<div style="color:#38bdf8;">[DL ${okCount}/${downloadable.length}] ${mod.file.filename}</div>`;
         }
       } catch (e) {}
+    }
+
+    if (okCount !== downloadable.length) {
+      const message = `Архив не создан: удалось скачать только ${okCount} из ${downloadable.length} файлов. Повтори попытку.`;
+      if (pipe) pipe.textContent = message;
+      alert(message);
+      return;
     }
 
     const blob = await zip.generateAsync({ type: 'blob' });

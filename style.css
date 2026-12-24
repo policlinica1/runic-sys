@@ -449,3 +449,388 @@ body.desaturated { filter: grayscale(100%) contrast(1.08); }
   .sticky-sidebar { position: static; }
   .mod-desc { max-width: 100%; white-space: normal; }
 }
+
+
+/* === MOBILE RESPONSIVE LAYER ===
+   Keeps the desktop composition intact and adapts controls for touch screens. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 84px;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button, .nav-link, .tab-btn, .btn {
+  touch-action: manipulation;
+}
+
+img, canvas, svg, video {
+  max-width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .container {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .hero-bento,
+  .workspace-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sticky-sidebar {
+    position: static;
+  }
+
+  .mod-desc {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 760px) {
+  body {
+    min-width: 320px;
+    line-height: 1.55;
+  }
+
+  .container {
+    width: 100%;
+    padding: 12px 12px 40px;
+    perspective: none;
+  }
+
+  .navbar {
+    position: relative;
+    top: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 12px;
+    margin-bottom: 16px;
+    border-radius: 16px;
+  }
+
+  .brand {
+    min-width: 0;
+    gap: 9px;
+    font-size: 16px;
+  }
+
+  .brand-logo {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  .nav-actions {
+    justify-self: end;
+    gap: 6px;
+  }
+
+  .sys-status {
+    padding: 6px 8px;
+    font-size: 9px;
+    white-space: nowrap;
+  }
+
+  .nav-links {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .nav-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-link {
+    flex: 0 0 auto;
+    min-height: 42px;
+    padding: 9px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .hero-bento {
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .bento-card {
+    min-width: 0;
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  .hero-badge {
+    max-width: 100%;
+    font-size: 9px;
+    letter-spacing: 0.02em;
+  }
+
+  .hero-title {
+    font-size: clamp(26px, 7vw, 36px);
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+  }
+
+  .hero-desc {
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+
+  .controls-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .control-box label {
+    font-size: 10px;
+  }
+
+  .glass-select,
+  .glass-input {
+    min-height: 44px;
+    padding: 11px 12px;
+    font-size: 14px;
+  }
+
+  .btn-row {
+    gap: 8px;
+  }
+
+  .btn {
+    min-height: 42px;
+    padding: 10px 13px;
+    font-size: 12px;
+  }
+
+  .btn-sm {
+    min-height: 38px;
+    padding: 8px 11px;
+  }
+
+  .metrics-grid {
+    gap: 8px;
+  }
+
+  .metric-tile {
+    min-width: 0;
+    padding: 11px;
+  }
+
+  .metric-label {
+    font-size: 9px;
+    overflow-wrap: anywhere;
+  }
+
+  .metric-value {
+    font-size: 18px;
+  }
+
+  .workspace-grid {
+    gap: 12px;
+  }
+
+  .filter-bar {
+    margin-bottom: 10px;
+  }
+
+  #projectTypeTabs,
+  #categoryTabs {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 7px;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 2px 1px 8px;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tab-btn {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 9px 12px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .search-toolbar {
+    margin-bottom: 12px;
+  }
+
+  .mod-card {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    padding: 13px;
+  }
+
+  .mod-left {
+    width: 100%;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .mod-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+  }
+
+  .mod-meta {
+    gap: 5px 7px;
+  }
+
+  .mod-name {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  .mod-author,
+  .mod-downloads {
+    font-size: 10px;
+  }
+
+  .mod-desc {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .mod-card > .btn,
+  .mod-card > div:last-child .btn {
+    width: 100%;
+    min-height: 42px;
+  }
+
+  .sticky-sidebar {
+    margin-top: 0;
+  }
+
+  .chip-list {
+    max-height: 200px;
+  }
+
+  #aiLabOutput {
+    max-height: 220px;
+    overflow-wrap: anywhere;
+  }
+
+  #tab-ailab .control-box > div {
+    flex-wrap: wrap;
+  }
+
+  #tab-ailab .control-box > div .btn {
+    width: 100%;
+  }
+
+  #tab-hub .btn-row .btn {
+    flex: 1 1 calc(50% - 8px);
+  }
+
+  .toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .toast {
+    width: 100%;
+    font-size: 12px;
+  }
+
+  #fxCanvas,
+  #runicTransitionCanvas {
+    max-width: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .container {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .navbar {
+    padding: 10px;
+  }
+
+  .bento-card {
+    padding: 13px;
+  }
+
+  .telemetry-header {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .telemetry-title {
+    font-size: 10px;
+  }
+
+  .badge-ready {
+    flex: 0 0 auto;
+    font-size: 9px;
+  }
+
+  .load-bar-wrap {
+    padding: 10px;
+  }
+
+  .load-bar-top {
+    gap: 8px;
+    font-size: 10px;
+  }
+
+  .mod-card {
+    padding: 11px;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .btn:hover,
+  .nav-link:hover,
+  .tab-btn:hover,
+  .mod-card:hover,
+  .brand:hover .brand-logo {
+    transform: none;
+  }
+
+  .btn:active,
+  .nav-link:active,
+  .tab-btn:active {
+    filter: brightness(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

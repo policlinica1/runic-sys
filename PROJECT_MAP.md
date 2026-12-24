@@ -4,7 +4,7 @@
 **Перед любыми правками сначала читай этот файл.** Он содержит карту проекта: где лежит нужная логика. Не читай файлы «наугад» и не сканируй весь проект — открывай только тот модуль, который указан в карте для конкретной задачи. Это экономит контекст.
 
 ## Что это
-Статический фронтенд (без сборки, чистый JS + HTML/CSS) — конструктор сборок Minecraft: поиск модов/шейдеров/сборок через Modrinth API и CurseForge (через прокси), профили сборок в localStorage, экспорт в `.mrpack`/`.jar`, AI-демон GLITCH-7 (Ollama + офлайн-мозг), FX-слои и новогодний ивент. Деплой: Cloudflare Pages (`functions/api/cf.js` = Pages Function).
+Статический фронтенд (без сборки, чистый JS + HTML/CSS) — конструктор сборок Minecraft: поиск модов/шейдеров/сборок через Modrinth API и CurseForge (через прокси), профили сборок в localStorage, экспорт в `.mrpack`/`.jar`, AI-демон GLITCH-7 (Ollama + офлайн-мозг), FX-слои и новогодний ивент. Текущий опубликованный адрес: GitHub Pages — `https://policlinica1.github.io/runic-sys/`. В текущей ветке репозитория нет serverless-функции для `/api/cf`; CurseForge-клиент ссылается на отсутствующий серверный прокси. Для включения CurseForge потребуется отдельный backend и публикация на поддерживающем его хостинге.
 
 ## Дерево файлов
 ```
@@ -27,9 +27,7 @@ RUNIC.SYS_NV/
 ├── favicon.svg           — иконка сайта
 ├── robots.txt            — SEO
 ├── sitemap.xml           — SEO
-└── functions/
-    └── api/
-        └── cf.js         — Cloudflare Pages Function: прокси CurseForge API v1, ключ CF_API_KEY в env
+(Серверная функция CurseForge в текущем репозитории отсутствует.)
 ```
 Порядок загрузки скриптов (index.html): fx-ground → fx-daemon → fx-transitions → fx-interactive → modpack-importer → drop-importer → curseforge → modrinth → ai-lab → exporter → fx-newyear → fx-gifts → fx-campfire-sfx. Зависимость JSZip — с CDN.
 
@@ -73,7 +71,7 @@ RUNIC.SYS_NV/
 | Экспорт .mrpack / .jar | exporter.js |
 | Drag&drop .mrpack / .jar | drop-importer.js |
 | GLITCH-7, AI, INJECT-кнопки | ai-lab.js |
-| CurseForge API / ключ | curseforge.js + functions/api/cf.js |
+| CurseForge API / ключ | curseforge.js + отдельный серверный прокси (пока отсутствует) |
 | Анимации, переходы, фон | fx-ground/daemon/transitions/interactive.js |
 | Новый год / подарки / салют | fx-newyear.js, fx-gifts.js, fx-campfire-sfx.js |
 | Разметка, вкладки, кнопки | index.html |

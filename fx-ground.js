@@ -54,7 +54,12 @@ window.RunicFX = (() => {
   }, { passive: true });
 
   const streams = [];
-  const SPELL_COUNT = 48;
+  // На сенсорных устройствах уменьшаем плотность фоновой матрицы:
+  // это снижает количество операций Canvas на мобильных GPU.
+  const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 760;
+  const SPELL_COUNT = isTouchDevice ? 28 : 48;
+  const FRAME_INTERVAL = isTouchDevice ? 1000 / 40 : 0;
+  let lastRenderTime = 0;
 
   function createSpellStream(index, randomX = true) {
     const len = 10 + Math.floor(Math.random() * 6);
@@ -237,6 +242,11 @@ window.RunicFX = (() => {
       requestAnimationFrame(renderBackground);
       return;
     }
+    if (FRAME_INTERVAL && now - lastRenderTime < FRAME_INTERVAL) {
+      requestAnimationFrame(renderBackground);
+      return;
+    }
+    lastRenderTime = now;
     bgFrame++;
     const time = now * 0.001;
     bgCtx.clearRect(0, 0, canvasW, canvasH);

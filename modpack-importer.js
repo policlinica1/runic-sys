@@ -3,29 +3,33 @@ window.RunicModpackImporter = (() => {
   const API_BASE = 'https://api.modrinth.com/v2';
 
   async function fetchLatestModpackFile(projectId, version, loader) {
-    const tryQueries = [
-      { game_versions: JSON.stringify([version]), loaders: JSON.stringify([loader]) },
-      { game_versions: JSON.stringify([version]) },
-      {}
-    ];
+    const params = new URLSearchParams({
+      game_versions: JSON.stringify([version]),
+      loaders: JSON.stringify([loader])
+    });
 
-    for (const q of tryQueries) {
-      const params = new URLSearchParams(q);
-      const res = await fetch(`${API_BASE}/project/${encodeURIComponent(projectId)}/version?${params.toString()}`);
-      if (!res.ok) continue;
-      const versions = await res.json();
-      if (!Array.isArray(versions) || !versions.length) continue;
+    const res = await fetch(`${API_BASE}/project/${encodeURIComponent(projectId)}/version?${params.toString()}`);
+    if (!res.ok) return null;
 
-      const ver = versions[0];
-      const file = ver.files?.find(f => f.primary && f.filename.endsWith('.mrpack'))
-        || ver.files?.find(f => f.filename.endsWith('.mrpack'))
-        || ver.files?.find(f => f.primary)
-        || ver.files?.[0];
+    const versions = await res.json();
+    if (!Array.isArray(versions) || !versions.length) return null;
 
-      if (file && file.url) {
-        return { ver, file };
-      }
+    // Never silently fall back to another Minecraft version or loader.
+    const compatibleVersions = versions.filter(ver =>
+      Array.isArray(ver.game_versions) &&
+      ver.game_versions.includes(version) &&
+      Array.isArray(ver.loaders) &&
+      ver.loaders.includes(loader)
+    );
+
+    for (const ver of compatibleVersions) {
+      const files = Array.isArray(ver.files) ? ver.files : [];
+      const file = files.find(f => f.primary && /\.mrpack$/i.test(f.filename || ''))
+        || files.find(f => /\.mrpack$/i.test(f.filename || ''));
+
+      if (file?.url) return { ver, file };
     }
+
     return null;
   }
 
